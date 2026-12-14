@@ -303,7 +303,7 @@
   <div class="table-wrap">
     <table>
       <thead><tr>
-        <th>Title</th><th class="col-src">Sources</th><th class="col-plat">Platforms</th>
+        <th>Title</th><th class="col-src">Sources</th><th class="col-plat">Platform</th>
         <th class="col-year">Event year</th><th>Classification (D1–D7)</th>
       </tr></thead>
       <tbody id="rows"></tbody>
@@ -448,6 +448,8 @@
     g.event = ey.length ? Math.min(...ey) : null;
     g.text = [g.id, ...g.r.flatMap((r) => [r.n, r.pub, r.dev, r.p])].join(" ").toLowerCase();
     g.c = cls[g.id] || null;
+    // The platform the labels describe: the one in the title's stratum record.
+    g.platform = g.c?.plat || (g.r.find((r) => r.s === g.c?.src) || g.r[0]).p || "";
   }
 
   // Stats.
@@ -586,6 +588,8 @@
     const links = w ? w.urls.map(safeUrl).filter(Boolean).map((u) =>
       `<a href="${esc(u)}" rel="noopener noreferrer" target="_blank">${esc(new URL(u).hostname)}</a>`).join(", ") : "";
     return `<div class="card catalog">${head}${stamps(g.c.d)}<table class="cls-table${w ? " web" : ""}">${thead}<tbody>${rows}</tbody></table>
+      ${g.platform ? `<p class="excerpt"><b>Platform:</b> ${esc(g.platform)}</p>` : ""}
+      ${g.platforms.length > 1 ? `<p class="excerpt"><b>All platforms in the sources:</b> ${esc(g.platforms.join(", "))}</p>` : ""}
       <p class="excerpt"><b>Method:</b> ${esc(method)}${g.c.conf ? ` · ${esc(g.c.conf)} confidence` : ""}</p>
       ${g.c.ev ? `<p class="excerpt"><b>Evidence:</b> ${esc(g.c.ev)}</p>` : ""}
       ${w ? `<p class="excerpt"><b>Web check</b> (Claude Opus 5.5 with web search, ${esc(w.conf)} confidence; marked values differ): ${esc(w.why)}</p>` : ""}
@@ -598,10 +602,9 @@
     page = Math.min(page, pages - 1);
     const slice = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
     $("rows").innerHTML = slice.map((g) => {
-      const plat = g.platforms.slice(0, 3).join(", ") + (g.platforms.length > 3 ? ` +${g.platforms.length - 3}` : "");
       const row = `<tr class="game" data-id="${esc(g.id)}" aria-expanded="${open === g.id}">
         <td>${esc(g.name)}</td><td class="col-src">${badges(g)}</td>
-        <td class="col-plat plat">${esc(plat)}</td><td class="col-year num">${g.event ?? "—"}</td>
+        <td class="col-plat plat">${esc(g.platform) || "—"}</td><td class="col-year num">${g.event ?? "—"}</td>
         <td>${chips(g)}</td></tr>`;
       const detail = open === g.id
         ? `<tr class="detail"><td colspan="5"><div class="detail-grid">${classificationCard(g)}${g.r.map(recordCard).join("")}</div></td></tr>`
