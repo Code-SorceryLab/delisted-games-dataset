@@ -5,7 +5,8 @@ Refresh the data shown in docs/dataset/index.html.
 
 Writes, next to this script:
     - games.js           one entry per unique title, with its source records
-    - classification.js  taxonomy values for classified titles
+    - classification.js  taxonomy values for classified titles, with the
+                         platform they were judged on
     - raw/*.json         copies of the four scraped source files, for download
     - raw/files.js       name, size and record count of each raw file
 
@@ -138,6 +139,7 @@ def build_classification() -> dict:
                 "ev": row.get("evidence", ""),
                 "note": row.get("manual_note", ""),
                 "src": row.get("stratum_source", ""),
+                "plat": row.get("platform", ""),
                 "m": row.get("method", "manual review"),
                 "conf": row.get("confidence", ""),
             }
